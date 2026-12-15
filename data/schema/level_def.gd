@@ -2,6 +2,8 @@ class_name LevelDef extends Resource
 
 @export var title := ""
 @export var grade := 1
+# Heading for this level's group in level select; empty uses the grade title.
+@export var group_title := ""
 @export var map_size := Vector2i(40, 30)
 @export var ore_patches: Array[OrePatch] = []
 @export var goals: Dictionary[int, int] = {}
