@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/port_def.gd" id="1_port"]
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="2_building"]
+
+[sub_resource type="Resource" id="Resource_in_a"]
+script = ExtResource("1_port")
+
+[sub_resource type="Resource" id="Resource_in_b"]
+script = ExtResource("1_port")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_out"]
+script = ExtResource("1_port")
+side = 0
+
+[resource]
+script = ExtResource("2_building")
+display_name = "Vrata ALI"
+description = "Da 1, kadar je vsaj en bit 1: 0 ALI 0 = 0, vse drugo da 1. Sprejme samo bita 0 in 1."
+symbol = "ALI"
+size = Vector2i(2, 1)
+inputs = Array[ExtResource("1_port")]([SubResource("Resource_in_a"), SubResource("Resource_in_b")])
+outputs = Array[ExtResource("1_port")]([SubResource("Resource_out")])
+operation = &"bit_or"
