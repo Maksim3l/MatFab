@@ -57,9 +57,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # Leaving to the menus ends the level; the settings screen keeps it, so back returns to it paused.
+# A level run by another app has no menus to go to, so leaving it hands control back to that app.
 func open(id: StringName) -> void:
 	if id == &"main_menu" or id == &"level_select":
 		close_level()
+		if LevelApi.is_embedded():
+			LevelApi.close()
+			return
 	get_tree().change_scene_to_file(SCREENS[id])
 
 
