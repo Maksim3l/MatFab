@@ -11,4 +11,4 @@ func _ready() -> void:
 	add_title("Premor")
 	add_button("Nadaljuj", resume_pressed.emit)
 	settings_button = add_button("Nastavitve", settings_pressed.emit)
-	add_button("Glavni meni", main_menu_pressed.emit)
+	add_button(LevelApi.leave_label(), main_menu_pressed.emit)

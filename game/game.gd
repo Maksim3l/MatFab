@@ -75,10 +75,10 @@ func _unhandled_input(event: InputEvent) -> void:
 # A level run by another app has no menus to go to, so leaving it hands control back to that app.
 func open(id: StringName) -> void:
 	if id == &"main_menu" or id == &"level_select":
-		close_level()
 		if LevelApi.is_embedded():
 			LevelApi.close()
 			return
+		close_level()
 	get_tree().change_scene_to_file(SCREENS[id])
 
 
