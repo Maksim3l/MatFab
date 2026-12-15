@@ -1,27 +1,35 @@
 # Level API
 
-Another app can run one Matfab level and get back whether the player finished it. The app embeds the Godot engine as a library, loads Matfab's exported project, and names the level on Godot's command line. Matfab plays that level only, without its menus, and reports to the app through a Godot plugin the app registers. The app keeps no copy of Matfab's code or data: it builds from Matfab's export.
+Another app can run one Matfab level and get back how far the player got. The app embeds the Godot engine as a library, loads Matfab's exported project, and names the level on Godot's command line. Matfab plays that level only, without its menus, and reports to the app through a Godot plugin the app registers. The app keeps no copy of Matfab's code or data: it builds from Matfab's export.
 
 Učko (the quiz app) uses this for the Bitna matematika minigame, which runs the `bit_01` level.
 
+This page describes Level API version 1.
+
 ## Starting a level
 
-Pass the level id as a user argument, after `--`:
+Pass the arguments as user arguments, after `--`:
 
 ```shell
-godot --path mat-fab -- --matfab-level=bit_01
+godot --path mat-fab -- --matfab-level=bit_01 --matfab-api=1 --matfab-exit-label="Nazaj v Učko"
 ```
 
-A level id is the file name of the level in `data/levels/` without `.tres`: `r0_01`, `r6_03`, `bit_01`. Renaming a level file changes its id and breaks every app that asks for it.
+| Argument | Required | Meaning |
+|---|---|---|
+| `--matfab-level=<id>` | yes | the level to run |
+| `--matfab-api=<version>` | yes | the Level API version the host implements; Matfab runs the level only when it matches its own |
+| `--matfab-exit-label=<text>` | no | the label of the button that leaves the level, for example `Nazaj v Učko`; without it the button says `Končaj` |
+
+A level id is the file name of the level in `data/levels/` without `.tres`: `r0_01`, `r6_03`, `bit_01`. Renaming a level file changes its id and breaks every app that asks for it, so an app should check its ids against `data/levels/` in its own tests (Učko's `ContentValidationTest` does).
 
 With `--matfab-level`, Matfab:
 
 - opens the level directly, without the main menu
 - starts it from its layout every time, ignoring a saved world, so a level the app already saw completed can be played again
 - shows the level's tutorial and the complete screen as usual
-- quits instead of opening the main menu or level select: the pause menu's main menu button, the complete screen's button and Android back from the complete screen all end the run
+- quits instead of opening the main menu or level select: the leave button on the pause menu and on the complete screen, and Android back on the complete screen, all end the run
 
-Without the argument Matfab runs as the normal game and the API does nothing.
+Without `--matfab-level` Matfab runs as the normal game and the API does nothing.
 
 ## Getting the outcome
 
@@ -31,12 +39,33 @@ Matfab calls methods on the engine singleton `MatfabHost`. On Android that is a 
 |---|---|
 | `onLevelStarted(levelId: String)` | the level is open and playing |
 | `onLevelCompleted(levelId: String, seconds: Int)` | the mothership has every goal number; `seconds` counts from the start of the run |
-| `onLevelClosed(levelId: String, completed: Boolean)` | the player left the level; Matfab quits right after this call |
-| `onLevelNotFound(levelId: String)` | no level has that id; Matfab quits right after this call |
+| `onLevelClosed(levelId: String, completed: Boolean, delivered: Int, required: Int, seconds: Int)` | the player left the level; Matfab quits right after this call |
+| `onLevelRefused(levelId: String, reason: String)` | Matfab did not run the level; Matfab quits right after this call |
 
-`onLevelCompleted` comes before `onLevelClosed`, while the complete screen is up. A run that ends any other way (the process is killed, the app is swiped away) sends neither, so the host treats a missing outcome as not completed.
+`onLevelClosed` holds the whole outcome:
+
+- `completed` is true when the level was completed at any point during the run, even if the player restarted it afterwards
+- `required` is the number of goal numbers the level asks for (`bit_01`: three zeros and three ones, so 6), and `delivered` is how many of them reached the mothership, each goal capped at its amount. A completed run reports `delivered` = `required`
+- `seconds` counts from the start of the run to leaving it
+
+A host can score a run that was left part way by `delivered` out of `required`. Učko gives 3 stars from 90 %, 2 from 60 % and 1 for anything delivered.
+
+`onLevelCompleted` comes before `onLevelClosed`, while the complete screen is up. A run that ends any other way (the process is killed, the app is swiped away) sends no `onLevelClosed`, so the host treats a missing outcome as nothing delivered.
+
+`onLevelRefused` gives one of these reasons:
+
+| Reason | Meaning |
+|---|---|
+| `level_not_found` | no level has that id |
+| `api_version` | `--matfab-api` was missing or named another version than Matfab's |
 
 Godot calls these on its render thread.
+
+### Versions
+
+`API_VERSION` in `game/level_api.gd` goes up when an argument or a callback changes in a way an existing host would not understand. Adding an optional argument does not change it; renaming a callback or changing its parameters does.
+
+A host on another version would misread the callbacks, so Matfab runs no level for it and calls only `onLevelRefused` with `api_version`. `onLevelRefused(levelId: String, reason: String)` keeps this signature in every version, so a host of any version learns about the mismatch. A host that builds from a Matfab checkout can also compare the versions in a test: Učko's `MatfabTest` reads `API_VERSION` from `game/level_api.gd` and fails when it differs from the version its plugin implements.
 
 ## Android host
 
@@ -64,8 +93,14 @@ The host needs three things:
 
    ```kotlin
    class MatfabActivity : GodotActivity(), MatfabHostPlugin.Listener {
-       override fun getCommandLine(): List<String> =
-           super.getCommandLine() + listOf("--", "--matfab-level=$levelId")
+       override fun getCommandLine(): MutableList<String> = (
+           super.getCommandLine() + listOf(
+               "--",
+               "--matfab-level=$levelId",
+               "--matfab-api=1",
+               "--matfab-exit-label=Nazaj v Učko",
+           )
+       ).toMutableList()
 
        override fun getHostPlugins(engine: Godot): Set<GodotPlugin> =
            setOf(MatfabHostPlugin(engine, this))
@@ -85,7 +120,7 @@ Return the outcome with `setResult` from the plugin callbacks (it is safe to cal
 
 1. Make the level as usual: a `LevelDef` resource in `data/levels/`. Its file name is the id apps use.
 2. Give it a tutorial if it introduces blocks the player has not seen; the run shows it.
-3. Tell the app the id. Učko takes it from the lesson JSON: a task with `"game": "matfab"` and `"config": { "level": "<id>" }`.
+3. Tell the app the id. Učko takes it from the lesson JSON: a task with `"game": "matfab"` and `"config": { "level": "<id>" }`, and its content test fails when `data/levels/` has no level with that id.
 
 ## Bits level
 
