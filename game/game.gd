@@ -2,6 +2,9 @@ extends Node
 
 signal level_completed
 
+# One press of Android back arrives as two back requests (see take_back_request()).
+const BACK_REPEAT_MSEC := 250
+
 const SCREENS: Dictionary[StringName, String] = {
 	&"main_menu": "res://ui/main_menu.tscn",
 	&"level_select": "res://ui/level_select.tscn",
@@ -20,6 +23,8 @@ var save_store := SaveStore.new()
 var autosave := AutosaveTimer.new()
 # Blocks whose description the HUD has already shown once; the Info window shows them again.
 var seen_block_info: Array[StringName] = []
+# When the last back request was taken; see take_back_request().
+var last_back_msec := -BACK_REPEAT_MSEC
 
 
 func _ready() -> void:
@@ -45,9 +50,19 @@ func step_sim(delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		go_back()
+		if take_back_request(Time.get_ticks_msec()):
+			go_back()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		save_world()
+
+
+# Android sends a back request for the back button and another for its back key, within a millisecond. Taking
+# both opened the pause menu and closed it again, so a request this soon after the last one is the same press.
+func take_back_request(now_msec: int) -> bool:
+	if now_msec - last_back_msec < BACK_REPEAT_MSEC:
+		return false
+	last_back_msec = now_msec
+	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:
