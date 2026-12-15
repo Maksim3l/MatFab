@@ -40,6 +40,13 @@ func test_progress_is_capped_at_the_amount_asked_for() -> void:
 	assert_eq(tracker.received[2], 5)
 
 
+func test_delivered_counts_goal_numbers_up_to_their_goals() -> void:
+	for number in [2, 2, 2, 7]:
+		tracker.receive(number)
+	assert_eq(tracker.delivered(), 2, "the third 2 and the 7 are not asked for")
+	assert_eq(tracker.required(), 3)
+
+
 func test_completed_emits_once_and_later_numbers_are_ignored() -> void:
 	for number in [2, 3, 2, 2, 3]:
 		tracker.receive(number)
