@@ -2,7 +2,7 @@
 
 Another app can run one Matfab level and get back how far the player got. The app embeds the Godot engine as a library, loads Matfab's exported project, and names the level on Godot's command line. Matfab plays that level only, without its menus, and reports to the app through a Godot plugin the app registers. The app keeps no copy of Matfab's code or data: it builds from Matfab's export.
 
-Učko (the quiz app) uses this for the Bitna matematika minigame, which runs the `bit_01` level.
+Chadko (the quiz app) uses this for the Bitna matematika minigame, which runs the `bit_01` level.
 
 This page describes Level API version 1.
 
@@ -11,16 +11,16 @@ This page describes Level API version 1.
 Pass the arguments as user arguments, after `--`:
 
 ```shell
-godot --path mat-fab -- --matfab-level=bit_01 --matfab-api=1 --matfab-exit-label="Nazaj v Učko"
+godot --path mat-fab -- --matfab-level=bit_01 --matfab-api=1 --matfab-exit-label="Nazaj v Chadko"
 ```
 
 | Argument | Required | Meaning |
 |---|---|---|
 | `--matfab-level=<id>` | yes | the level to run |
 | `--matfab-api=<version>` | yes | the Level API version the host implements; Matfab runs the level only when it matches its own |
-| `--matfab-exit-label=<text>` | no | the label of the button that leaves the level, for example `Nazaj v Učko`; without it the button says `Končaj` |
+| `--matfab-exit-label=<text>` | no | the label of the button that leaves the level, for example `Nazaj v Chadko`; without it the button says `Končaj` |
 
-A level id is the file name of the level in `data/levels/` without `.tres`: `r0_01`, `r6_03`, `bit_01`. Renaming a level file changes its id and breaks every app that asks for it, so an app should check its ids against `data/levels/` in its own tests (Učko's `ContentValidationTest` does).
+A level id is the file name of the level in `data/levels/` without `.tres`: `r0_01`, `r6_03`, `bit_01`. Renaming a level file changes its id and breaks every app that asks for it, so an app should check its ids against `data/levels/` in its own tests (Chadko's `ContentValidationTest` does).
 
 With `--matfab-level`, Matfab:
 
@@ -48,7 +48,7 @@ Matfab calls methods on the engine singleton `MatfabHost`. On Android that is a 
 - `required` is the number of goal numbers the level asks for (`bit_01`: three zeros and three ones, so 6), and `delivered` is how many of them reached the mothership, each goal capped at its amount. A completed run reports `delivered` = `required`
 - `seconds` counts from the start of the run to leaving it
 
-A host can score a run that was left part way by `delivered` out of `required`. Učko gives 3 stars from 90 %, 2 from 60 % and 1 for anything delivered.
+A host can score a run that was left part way by `delivered` out of `required`. Chadko gives 3 stars from 90 %, 2 from 60 % and 1 for anything delivered.
 
 `onLevelCompleted` comes before `onLevelClosed`, while the complete screen is up. A run that ends any other way (the process is killed, the app is swiped away) sends no `onLevelClosed`, so the host treats a missing outcome as nothing delivered.
 
@@ -65,7 +65,7 @@ Godot calls these on its render thread.
 
 `API_VERSION` in `game/level_api.gd` goes up when an argument or a callback changes in a way an existing host would not understand. Adding an optional argument does not change it; renaming a callback or changing its parameters does.
 
-A host on another version would misread the callbacks, so Matfab runs no level for it and calls only `onLevelRefused` with `api_version`. `onLevelRefused(levelId: String, reason: String)` keeps this signature in every version, so a host of any version learns about the mismatch. A host that builds from a Matfab checkout can also compare the versions in a test: Učko's `MatfabTest` reads `API_VERSION` from `game/level_api.gd` and fails when it differs from the version its plugin implements.
+A host on another version would misread the callbacks, so Matfab runs no level for it and calls only `onLevelRefused` with `api_version`. `onLevelRefused(levelId: String, reason: String)` keeps this signature in every version, so a host of any version learns about the mismatch. A host that builds from a Matfab checkout can also compare the versions in a test: Chadko's `MatfabTest` reads `API_VERSION` from `game/level_api.gd` and fails when it differs from the version its plugin implements.
 
 ## Android host
 
@@ -98,7 +98,7 @@ The host needs three things:
                "--",
                "--matfab-level=$levelId",
                "--matfab-api=1",
-               "--matfab-exit-label=Nazaj v Učko",
+               "--matfab-exit-label=Nazaj v Chadko",
            )
        ).toMutableList()
 
@@ -114,13 +114,13 @@ The host needs three things:
 
    Declare it in its own process, for example `android:process=":matfab"`. Godot starts once per process and cannot start again after it quits, and GodotActivity's default quit kills the process and calls `finishAndRemoveTask()`, which would close the host app too. With a separate process the host can end that process when the activity finishes and start a fresh one for the next level.
 
-Return the outcome with `setResult` from the plugin callbacks (it is safe to call from the render thread) and read it with an `ActivityResultContract`. Učko's `app/src/main/java/si/uckoquiz/app/games/matfab/` is a complete example.
+Return the outcome with `setResult` from the plugin callbacks (it is safe to call from the render thread) and read it with an `ActivityResultContract`. Chadko's `app/src/main/java/si/uckoquiz/app/games/matfab/` is a complete example.
 
 ## Adding a level for an app
 
 1. Make the level as usual: a `LevelDef` resource in `data/levels/`. Its file name is the id apps use.
 2. Give it a tutorial if it introduces blocks the player has not seen; the run shows it.
-3. Tell the app the id. Učko takes it from the lesson JSON: a task with `"game": "matfab"` and `"config": { "level": "<id>" }`, and its content test fails when `data/levels/` has no level with that id.
+3. Tell the app the id. Chadko takes it from the lesson JSON: a task with `"game": "matfab"` and `"config": { "level": "<id>" }`, and its content test fails when `data/levels/` has no level with that id.
 
 ## Bits level
 
