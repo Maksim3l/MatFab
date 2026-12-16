@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="LevelDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="1_building"]
+[ext_resource type="Resource" path="res://data/blocks/conveyor.tres" id="2_conveyor"]
+[ext_resource type="Resource" path="res://data/blocks/miner.tres" id="3_miner"]
+[ext_resource type="Resource" path="res://data/blocks/bit_not.tres" id="4_not"]
+[ext_resource type="Resource" path="res://data/blocks/bit_and.tres" id="5_and"]
+[ext_resource type="Resource" path="res://data/blocks/bit_or.tres" id="6_or"]
+[ext_resource type="Script" path="res://data/schema/ore_patch.gd" id="7_ore"]
+[ext_resource type="Script" path="res://data/schema/tutorial_step.gd" id="8_step"]
+[ext_resource type="Script" path="res://data/schema/level_def.gd" id="9_level"]
+
+[sub_resource type="Resource" id="Resource_ore1"]
+script = ExtResource("7_ore")
+cell = Vector2i(-1, 8)
+size = Vector2i(6, 3)
+
+[sub_resource type="Resource" id="TutorialStep_01"]
+script = ExtResource("8_step")
+text = "Računalnik pozna samo dve števili: 0 in 1. Takemu številu rečemo bit. Ladja tokrat potrebuje bite: najprej tri ničle, nato tri enice."
+
+[sub_resource type="Resource" id="TutorialStep_02"]
+script = ExtResource("8_step")
+text = "Pod ladjo je samo ruda z enicami. Ničle dobiš z logičnimi vrati. Najprej izberi rudarja."
+goal = 1
+block = ExtResource("3_miner")
+
+[sub_resource type="Resource" id="TutorialStep_03"]
+script = ExtResource("8_step")
+text = "Postavi rudarja na rudo. Koplje enice in jih pošilja navzgor."
+goal = 2
+block = ExtResource("3_miner")
+
+[sub_resource type="Resource" id="TutorialStep_04"]
+script = ExtResource("8_step")
+text = "Vrata NE (NOT) obrnejo bit: NE 1 = 0 in NE 0 = 1. Izberi vrata NE v vrstici spodaj."
+goal = 1
+block = ExtResource("4_not")
+
+[sub_resource type="Resource" id="TutorialStep_05"]
+script = ExtResource("8_step")
+text = "Postavi vrata NE tik nad rudarja, da enica iz rudarja pride v vrata."
+goal = 2
+block = ExtResource("4_not")
+
+[sub_resource type="Resource" id="TutorialStep_06"]
+script = ExtResource("8_step")
+text = "Izberi tekoči trak in ga povleci od vrat NE do ladje."
+goal = 1
+block = ExtResource("2_conveyor")
+
+[sub_resource type="Resource" id="TutorialStep_07"]
+script = ExtResource("8_step")
+text = "Počakaj, da ladja dobi tri ničle."
+goal = 3
+amount = 3
+
+[sub_resource type="Resource" id="TutorialStep_08"]
+script = ExtResource("8_step")
+text = "Zdaj ladja potrebuje enice. Vrata IN (AND) dajo 1 samo, kadar sta oba vhoda 1: 1 IN 1 = 1, 1 IN 0 = 0, 0 IN 0 = 0."
+
+[sub_resource type="Resource" id="TutorialStep_09"]
+script = ExtResource("8_step")
+text = "Postavi dva rudarja drug ob drugem na rudo, nad njiju vrata IN, izhod pa s trakom poveži z ladjo."
+goal = 2
+block = ExtResource("5_and")
+
+[sub_resource type="Resource" id="TutorialStep_10"]
+script = ExtResource("8_step")
+text = "Vrata ALI (OR) dajo 1, kadar je vsaj en vhod 1: 0 ALI 1 = 1, samo 0 ALI 0 = 0. Poskusi jih tudi ti: ničla iz vrat NE in enica iz rudarja dasta enico."
+
+[resource]
+script = ExtResource("9_level")
+title = "Biti in logična vrata"
+grade = 10
+group_title = "Bitna matematika"
+ore_patches = Array[ExtResource("7_ore")]([SubResource("Resource_ore1")])
+goals = Dictionary[int, int]({
+0: 3,
+1: 3
+})
+buildable = Array[ExtResource("1_building")]([ExtResource("2_conveyor"), ExtResource("3_miner"), ExtResource("4_not"), ExtResource("5_and"), ExtResource("6_or")])
+tutorial = Array[ExtResource("8_step")]([SubResource("TutorialStep_01"), SubResource("TutorialStep_02"), SubResource("TutorialStep_03"), SubResource("TutorialStep_04"), SubResource("TutorialStep_05"), SubResource("TutorialStep_06"), SubResource("TutorialStep_07"), SubResource("TutorialStep_08"), SubResource("TutorialStep_09"), SubResource("TutorialStep_10")])

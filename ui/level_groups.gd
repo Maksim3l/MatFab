@@ -15,3 +15,11 @@ static func by_grade(levels: Array[LevelDef]) -> Dictionary[int, Array]:
 # Grade 0 holds the tutorial level, which comes before every grade.
 static func grade_title(grade: int) -> String:
 	return "Navodila" if grade == 0 else "%d. razred" % grade
+
+
+# The first level in a group that sets group_title names the group; otherwise the grade does.
+static func group_title(grade: int, levels: Array) -> String:
+	for level: LevelDef in levels:
+		if level.group_title != "":
+			return level.group_title
+	return grade_title(grade)

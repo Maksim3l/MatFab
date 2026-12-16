@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/port_def.gd" id="1_port"]
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="2_building"]
+
+[sub_resource type="Resource" id="Resource_in"]
+script = ExtResource("1_port")
+
+[sub_resource type="Resource" id="Resource_out"]
+script = ExtResource("1_port")
+side = 0
+
+[resource]
+script = ExtResource("2_building")
+display_name = "Vrata NE"
+description = "Obrne bit: NE 1 = 0, NE 0 = 1. Sprejme samo bita 0 in 1."
+symbol = "NE"
+inputs = Array[ExtResource("1_port")]([SubResource("Resource_in")])
+outputs = Array[ExtResource("1_port")]([SubResource("Resource_out")])
+operation = &"bit_not"

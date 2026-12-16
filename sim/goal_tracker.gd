@@ -41,5 +41,20 @@ func progress(number: int) -> int:
 	return mini(received.get(number, 0), goals.get(number, 0))
 
 
+# Goal numbers delivered so far, each capped at its goal; with required() it is the level's progress.
+func delivered() -> int:
+	var total := 0
+	for number in goals:
+		total += progress(number)
+	return total
+
+
+func required() -> int:
+	var total := 0
+	for number in goals:
+		total += goals[number]
+	return total
+
+
 func is_complete() -> bool:
 	return current_goal() == -1

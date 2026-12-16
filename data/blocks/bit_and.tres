@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/port_def.gd" id="1_port"]
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="2_building"]
+
+[sub_resource type="Resource" id="Resource_in_a"]
+script = ExtResource("1_port")
+
+[sub_resource type="Resource" id="Resource_in_b"]
+script = ExtResource("1_port")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_out"]
+script = ExtResource("1_port")
+side = 0
+
+[resource]
+script = ExtResource("2_building")
+display_name = "Vrata IN"
+description = "Da 1 samo, kadar sta oba bita 1: 1 IN 1 = 1, vse drugo da 0. Sprejme samo bita 0 in 1."
+symbol = "IN"
+size = Vector2i(2, 1)
+inputs = Array[ExtResource("1_port")]([SubResource("Resource_in_a"), SubResource("Resource_in_b")])
+outputs = Array[ExtResource("1_port")]([SubResource("Resource_out")])
+operation = &"bit_and"

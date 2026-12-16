@@ -12,7 +12,7 @@ func _ready() -> void:
 	var groups := LevelGroups.by_grade(Registry.levels_sorted)
 	for grade in groups:
 		var heading := Label.new()
-		heading.text = LevelGroups.grade_title(grade)
+		heading.text = LevelGroups.group_title(grade, groups[grade])
 		sections.add_child(heading)
 		var buttons := HFlowContainer.new()
 		buttons.add_theme_constant_override("h_separation", 20)

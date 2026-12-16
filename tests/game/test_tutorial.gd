@@ -101,9 +101,11 @@ func test_tutorial_level_layout_delivers_3_and_4() -> void:
 	assert_gt(tutorial_sim.tracker.received.get(4, 0), 0)
 
 
-func test_only_the_tutorial_level_has_a_tutorial() -> void:
+# The how-to-play level, and the bits level that introduces the logic gates.
+func test_only_the_tutorial_levels_have_a_tutorial() -> void:
+	var tutorial_levels: Array[StringName] = [&"r0_01", &"bit_01"]
 	for level in Registry.levels_sorted:
-		assert_eq(level.tutorial.is_empty(), level.id != &"r0_01", "%s" % level.id)
+		assert_eq(level.tutorial.is_empty(), not tutorial_levels.has(level.id), "%s" % level.id)
 
 
 func test_level_tutorials_only_wait_for_buildable_blocks() -> void:
