@@ -88,7 +88,7 @@ func _on_level_completed() -> void:
 	notify_host(&"onLevelCompleted", [String(level_id), seconds_played()])
 
 
-# Every way out of the level (the pause menu, the complete screen, back on the complete screen) ends here.
+# Every way out of the level (the leave buttons, and back on the pause menu or the complete screen) ends here.
 func close() -> void:
 	var progress := closing_progress(Game.sim.tracker, completed)
 	notify_host(&"onLevelClosed", [String(level_id), completed, progress[0], progress[1], seconds_played()])
