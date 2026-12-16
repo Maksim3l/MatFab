@@ -34,14 +34,18 @@ func _ready() -> void:
 		pause_menu.show()
 
 
-# Back drops the tool or selection first; with neither, it opens the pause menu, and from there resumes.
+# Back drops the tool or selection first; with neither, it opens the pause menu. From there it resumes, or in a
+# level another app runs, it leaves to that app like the pause menu's leave button.
 func go_back() -> void:
 	if level_complete.visible:
 		Game.open(&"main_menu")
 	elif block_info_menu.visible:
 		close_info()
 	elif pause_menu.visible:
-		resume()
+		if LevelApi.is_embedded():
+			Game.open(&"main_menu")
+		else:
+			resume()
 	elif not world_view.build_tool.cancel():
 		pause()
 

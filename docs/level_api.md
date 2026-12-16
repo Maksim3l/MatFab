@@ -27,7 +27,7 @@ With `--matfab-level`, Matfab:
 - opens the level directly, without the main menu
 - starts it from its layout every time, ignoring a saved world, so a level the app already saw completed can be played again
 - shows the level's tutorial and the complete screen as usual
-- quits instead of opening the main menu or level select: the leave button on the pause menu and on the complete screen, and Android back on the complete screen, all end the run
+- quits instead of opening the main menu or level select: the leave button on the pause menu and on the complete screen, and Android back on the pause menu and on the complete screen, all end the run. In the level, back first drops the held tool or selection, then opens the pause menu, so one back press never ends the run
 
 Without `--matfab-level` Matfab runs as the normal game and the API does nothing.
 
