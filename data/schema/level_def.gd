@@ -7,6 +7,8 @@ class_name LevelDef extends Resource
 @export var map_size := Vector2i(40, 30)
 @export var ore_patches: Array[OrePatch] = []
 @export var goals: Dictionary[int, int] = {}
+# In a strict level a number that is no goal is a wrong output: the count of every goal starts over.
+@export var strict := false
 # How many bits the logic gates work on in this level; 1 keeps them on single bits.
 @export var bit_width := 1
 # The Python program the player builds as a factory, shown under the goals; empty shows no code.

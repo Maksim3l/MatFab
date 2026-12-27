@@ -7,6 +7,9 @@ var rotation: int
 var inputs: Array = []
 var outputs: Array = []
 var timer := 0
+# How many numbers this building has dug; picks the next one on ore that holds a sequence. Worlds do not
+# save it, so a loaded miner starts its sequence over.
+var mined := 0
 
 
 func _init(building_def: BuildingDef, at: Vector2i, quarter_turns: int) -> void:

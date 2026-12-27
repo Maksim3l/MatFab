@@ -7,6 +7,8 @@ var defs: Dictionary[StringName, BuildingDef]
 var bounds: Rect2i
 var cells: Dictionary[Vector2i, BuildingState] = {}
 var ore: Dictionary[Vector2i, int] = {}
+# The patch under each cell whose ore holds a sequence; `ore` has only its first number.
+var sequence_ore: Dictionary[Vector2i, OrePatch] = {}
 # Placement order; step() ticks in this order.
 var buildings: Array[BuildingState] = []
 var operations := Operations.new()
@@ -31,10 +33,15 @@ static func from_level(level: LevelDef, building_defs: Dictionary[StringName, Bu
 	for patch in level.ore_patches:
 		for y in patch.size.y:
 			for x in patch.size.x:
-				sim.ore[patch.cell + Vector2i(x, y)] = patch.value
+				var cell := patch.cell + Vector2i(x, y)
+				if patch.sequence.is_empty():
+					sim.ore[cell] = patch.value
+				else:
+					sim.ore[cell] = patch.sequence[0]
+					sim.sequence_ore[cell] = patch
 	sim.place(MOTHERSHIP_ID, Vector2i.ZERO, 0)
 	sim.operations.bit_width = level.bit_width
-	sim.tracker = GoalTracker.new(level.goals)
+	sim.tracker = GoalTracker.new(level.goals, level.strict)
 	return sim
 
 
@@ -67,6 +74,12 @@ func offer(cell: Vector2i, side: int, number: int) -> bool:
 		return false
 	var behavior: Behavior = behaviors.get(target.def.behavior)
 	return behavior != null and behavior.accept(target, target_cell, Ports.opposite_side(side), number)
+
+
+# The number a miner on `cell` digs after `mined` others, or null without ore.
+func ore_number(cell: Vector2i, mined: int) -> Variant:
+	var patch: OrePatch = sequence_ore.get(cell)
+	return patch.sequence[mined % patch.sequence.size()] if patch != null else ore.get(cell)
 
 
 func building_at(cell: Vector2i) -> BuildingState:

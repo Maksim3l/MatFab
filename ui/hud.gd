@@ -6,6 +6,8 @@ signal info_pressed
 const GOAL_FONT_SIZE := 24
 const GOAL_ROW_WIDTH := 170
 const DONE_COLOR := Color("8fe388")
+# How long a wrong output stays on screen.
+const REJECTED_SECONDS := 4.0
 # One slot per buildable block, up to the ten number keys from 1 to 0.
 const SLOT_COUNT := 10
 const SLOT_SIZE := Vector2(64, 68)
@@ -28,6 +30,8 @@ var info_def: BuildingDef
 @onready var goal_list: VBoxContainer = $LeftColumn/GoalPanel/GoalList
 @onready var code_panel: PanelContainer = $LeftColumn/CodePanel
 @onready var code_text: Label = $LeftColumn/CodePanel/Rows/Code
+@onready var rejected_text: Label = $LeftColumn/CodePanel/Rows/Rejected
+@onready var rejected_timer: Timer = $RejectedTimer
 @onready var toolbar: PanelContainer = $Toolbar
 @onready var slot_list: HBoxContainer = $Toolbar/Slots
 @onready var pause_button: Button = $PauseButton
@@ -39,6 +43,7 @@ var info_def: BuildingDef
 func _ready() -> void:
 	pause_button.pressed.connect(pause_pressed.emit)
 	info_button.pressed.connect(info_pressed.emit)
+	rejected_timer.timeout.connect(rejected_text.hide)
 
 
 func show_goals(goal_tracker: GoalTracker, bit_width := 1) -> void:
@@ -54,6 +59,16 @@ func show_goals(goal_tracker: GoalTracker, bit_width := 1) -> void:
 		goal_rows[number] = row
 		update_goal(number, tracker.received.get(number, 0))
 	tracker.counted.connect(update_goal)
+	tracker.rejected.connect(show_rejected)
+
+
+# A strict level started its counts over because of `number`; says so, or the drop to 0 would look like a bug.
+func show_rejected(number: int) -> void:
+	for goal in goal_rows:
+		update_goal(goal, 0)
+	rejected_text.text = "Napačen izpis: %s. Štetje se začne znova." % NumberText.format(number, goal_bit_width)
+	rejected_text.show()
+	rejected_timer.start(REJECTED_SECONDS)
 
 
 # A row shows the wanted number on the left and how many arrived on the right.
@@ -86,9 +101,11 @@ func update_goal(number: int, count: int) -> void:
 	count_label.text = "%d / %d" % [count, goal]
 	var done := count >= goal
 	row.add_theme_stylebox_override("panel", BarStyle.slot_box(BarStyle.SLOT_COLOR, 8, DONE_COLOR if done else Color.TRANSPARENT))
-	if done:
-		for label: Label in line.get_children():
+	for label: Label in line.get_children():
+		if done:
 			label.add_theme_color_override("font_color", DONE_COLOR)
+		else:
+			label.remove_theme_color_override("font_color")
 
 
 # The program the level is about, under the goals. Levels without one show nothing there.

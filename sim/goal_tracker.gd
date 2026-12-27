@@ -6,20 +6,30 @@ class_name GoalTracker extends RefCounted
 signal counted(number: int, count: int)
 signal goal_changed(number: int)
 signal completed
+# A strict tracker got a number that is no goal and started every count over.
+signal rejected(number: int)
 
 var goals: Dictionary[int, int]
 # Everything the mothership has received, by number; worlds save this.
 var received: Dictionary[int, int] = {}
+var strict: bool
 
 
-func _init(level_goals: Dictionary[int, int]) -> void:
+func _init(level_goals: Dictionary[int, int], is_strict := false) -> void:
 	goals = level_goals
+	strict = is_strict
 
 
 func receive(number: int) -> void:
 	if is_complete():
 		return
 	var goal_before := current_goal()
+	if strict and not goals.has(number):
+		received.clear()
+		rejected.emit(number)
+		if current_goal() != goal_before:
+			goal_changed.emit(current_goal())
+		return
 	received[number] = received.get(number, 0) + 1
 	counted.emit(number, received[number])
 	if current_goal() != goal_before:
