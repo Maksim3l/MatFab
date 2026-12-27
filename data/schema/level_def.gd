@@ -9,6 +9,8 @@ class_name LevelDef extends Resource
 @export var goals: Dictionary[int, int] = {}
 # How many bits the logic gates work on in this level; 1 keeps them on single bits.
 @export var bit_width := 1
+# The Python program the player builds as a factory, shown under the goals; empty shows no code.
+@export_multiline var code := ""
 @export var buildable: Array[BuildingDef] = []
 # Shown one step at a time in the tutorial panel; shared steps live in data/tutorial/.
 @export var tutorial: Array[TutorialStep] = []

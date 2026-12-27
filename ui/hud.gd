@@ -24,8 +24,10 @@ var slot_buttons: Dictionary[BuildingDef, Button] = {}
 # The block whose description is above the hotbar, or null.
 var info_def: BuildingDef
 
-@onready var goal_panel: PanelContainer = $GoalPanel
-@onready var goal_list: VBoxContainer = $GoalPanel/GoalList
+@onready var goal_panel: PanelContainer = $LeftColumn/GoalPanel
+@onready var goal_list: VBoxContainer = $LeftColumn/GoalPanel/GoalList
+@onready var code_panel: PanelContainer = $LeftColumn/CodePanel
+@onready var code_text: Label = $LeftColumn/CodePanel/Rows/Code
 @onready var toolbar: PanelContainer = $Toolbar
 @onready var slot_list: HBoxContainer = $Toolbar/Slots
 @onready var pause_button: Button = $PauseButton
@@ -87,6 +89,13 @@ func update_goal(number: int, count: int) -> void:
 	if done:
 		for label: Label in line.get_children():
 			label.add_theme_color_override("font_color", DONE_COLOR)
+
+
+# The program the level is about, under the goals. Levels without one show nothing there.
+func show_code(code: String) -> void:
+	code_panel.visible = code != ""
+	code_text.text = code
+	BarStyle.style_panel(code_panel)
 
 
 func show_toolbar(tool: BuildTool) -> void:
