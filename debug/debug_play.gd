@@ -15,7 +15,7 @@ func _ready() -> void:
 	var level: LevelDef = Registry.levels[LEVEL_ID]
 	sim = Simulation.from_level(level, Registry.buildings)
 	world_view.show_sim(sim, clock, level.buildable)
-	hud.show_goals(sim.tracker)
+	hud.show_goals(sim.tracker, sim.operations.bit_width)
 	hud.show_toolbar(world_view.build_tool)
 	action_bar.show_tool(world_view.build_tool, Registry.controls_sorted)
 	preview_buttons.show_tool(world_view.build_tool, world_view.camera_rig)

@@ -62,7 +62,7 @@ func draw_number(at: Vector2, value: int, scale_factor: float) -> void:
 	var radius := RADIUS * Grid.CELL_SIZE * scale_factor
 	draw_circle(at, radius + 2.0, OUTLINE_COLOR)
 	draw_circle(at, radius, number_color(value))
-	var digits_scale := 0.5 if value >= 1000 else 0.65 if value >= 100 else 1.0
-	var font_size := int(FONT_SIZE * scale_factor * digits_scale)
+	var text := NumberText.format(value, sim.operations.bit_width)
 	var width := radius * 2.0
-	draw_string(ThemeDB.fallback_font, at + Vector2(-radius, font_size * 0.35), str(value), HORIZONTAL_ALIGNMENT_CENTER, width, font_size, TEXT_COLOR)
+	var font_size := NumberText.fitted_font_size(ThemeDB.fallback_font, text, int(FONT_SIZE * scale_factor), radius * 1.8)
+	draw_string(ThemeDB.fallback_font, at + Vector2(-radius, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, TEXT_COLOR)

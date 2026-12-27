@@ -33,18 +33,29 @@ func cube(a: int) -> int:
 	return a * a * a
 
 
-# The logic gates take only bits; any other number is dropped, like a division that does not come out whole.
+# How many bits the logic gates work on. 1 is a single bit, as in the first bits level;
+# a wider level sends whole numbers through the gates, and NOT flips every bit up to here.
+var bit_width := 1
+
+
+# The logic gates take numbers that fit in bit_width bits; anything wider is dropped,
+# like a division that does not come out whole.
 func bit_and(a: int, b: int) -> Variant:
-	return a & b if is_bit(a) and is_bit(b) else null
+	return a & b if fits_in_bits(a) and fits_in_bits(b) else null
 
 
 func bit_or(a: int, b: int) -> Variant:
-	return a | b if is_bit(a) and is_bit(b) else null
+	return a | b if fits_in_bits(a) and fits_in_bits(b) else null
 
 
 func bit_not(a: int) -> Variant:
-	return 1 - a if is_bit(a) else null
+	return ~a & bit_mask() if fits_in_bits(a) else null
 
 
-func is_bit(number: int) -> bool:
-	return number == 0 or number == 1
+# All ones up to bit_width: 1 bit gives 0b1, 4 bits give 0b1111.
+func bit_mask() -> int:
+	return (1 << bit_width) - 1
+
+
+func fits_in_bits(number: int) -> bool:
+	return number >= 0 and number <= bit_mask()

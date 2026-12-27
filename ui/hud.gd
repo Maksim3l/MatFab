@@ -16,6 +16,8 @@ const KEY_LABEL_ROOM := 20
 const KEY_COLOR := Color(1, 1, 1, 0.55)
 
 var tracker: GoalTracker
+# How the goal numbers are written: 1 shows digits, more shows that many bits.
+var goal_bit_width := 1
 var goal_rows: Dictionary[int, PanelContainer] = {}
 var build_tool: BuildTool
 var slot_buttons: Dictionary[BuildingDef, Button] = {}
@@ -37,8 +39,9 @@ func _ready() -> void:
 	info_button.pressed.connect(info_pressed.emit)
 
 
-func show_goals(goal_tracker: GoalTracker) -> void:
+func show_goals(goal_tracker: GoalTracker, bit_width := 1) -> void:
 	tracker = goal_tracker
+	goal_bit_width = bit_width
 	BarStyle.style_panel(goal_panel)
 	for child in goal_list.get_children():
 		child.queue_free()
@@ -59,7 +62,7 @@ func make_goal_row(number: int) -> PanelContainer:
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(line)
-	var number_label := goal_label(str(number))
+	var number_label := goal_label(NumberText.format(number, goal_bit_width))
 	number_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(number_label)
 	line.add_child(goal_label(""))

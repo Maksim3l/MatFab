@@ -33,6 +33,7 @@ static func from_level(level: LevelDef, building_defs: Dictionary[StringName, Bu
 			for x in patch.size.x:
 				sim.ore[patch.cell + Vector2i(x, y)] = patch.value
 	sim.place(MOTHERSHIP_ID, Vector2i.ZERO, 0)
+	sim.operations.bit_width = level.bit_width
 	sim.tracker = GoalTracker.new(level.goals)
 	return sim
 

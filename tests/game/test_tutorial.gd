@@ -101,9 +101,10 @@ func test_tutorial_level_layout_delivers_3_and_4() -> void:
 	assert_gt(tutorial_sim.tracker.received.get(4, 0), 0)
 
 
-# The how-to-play level, and the bits level that introduces the logic gates.
+# The how-to-play level, and the two bits levels: one introduces the logic gates, the other builds XOR
+# out of them.
 func test_only_the_tutorial_levels_have_a_tutorial() -> void:
-	var tutorial_levels: Array[StringName] = [&"r0_01", &"bit_01"]
+	var tutorial_levels: Array[StringName] = [&"r0_01", &"bit_01", &"bit_02"]
 	for level in Registry.levels_sorted:
 		assert_eq(level.tutorial.is_empty(), not tutorial_levels.has(level.id), "%s" % level.id)
 

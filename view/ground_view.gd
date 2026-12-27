@@ -26,7 +26,9 @@ func _draw() -> void:
 	for cell in sim.ore:
 		var rect := Grid.cells_rect(cell, Vector2i.ONE).grow(-2)
 		draw_rect(rect, ore_color(sim.ore[cell]))
-		draw_centered_text(rect, str(sim.ore[cell]), ORE_FONT_SIZE, ORE_TEXT_COLOR)
+		var ore_text := NumberText.format(sim.ore[cell], sim.operations.bit_width)
+		var ore_font_size := NumberText.fitted_font_size(ThemeDB.fallback_font, ore_text, ORE_FONT_SIZE, rect.size.x)
+		draw_centered_text(rect, ore_text, ore_font_size, ORE_TEXT_COLOR)
 
 
 func draw_centered_text(rect: Rect2, text: String, font_size: int, color: Color) -> void:

@@ -106,7 +106,10 @@ func draw_mothership_goal(mothership: BuildingState) -> void:
 	draw_circle(center, radius + 3.0, Color(0, 0, 0, 0.55))
 	draw_circle(center, radius, ItemView.number_color(goal))
 	var font := ThemeDB.fallback_font
-	draw_string(font, center + Vector2(-radius, GOAL_FONT_SIZE * 0.35), str(goal), HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, GOAL_FONT_SIZE, SYMBOL_COLOR)
+	var goal_text := NumberText.format(goal, sim.operations.bit_width)
+	# Inside a circle, so the text gets a little less than the full diameter.
+	var goal_font_size := NumberText.fitted_font_size(font, goal_text, GOAL_FONT_SIZE, radius * 1.8)
+	draw_string(font, center + Vector2(-radius, goal_font_size * 0.35), goal_text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2.0, goal_font_size, SYMBOL_COLOR)
 	var progress := "%d / %d" % [sim.tracker.progress(goal), sim.tracker.goals[goal]]
 	var progress_baseline := Vector2(rect.position.x, rect.end.y - rect.size.y * 0.1)
 	draw_string(font, progress_baseline, progress, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, GOAL_PROGRESS_FONT_SIZE, SYMBOL_COLOR)
