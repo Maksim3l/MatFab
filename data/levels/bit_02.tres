@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="LevelDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="1_building"]
+[ext_resource type="Resource" path="res://data/blocks/conveyor.tres" id="2_conveyor"]
+[ext_resource type="Resource" path="res://data/blocks/miner.tres" id="3_miner"]
+[ext_resource type="Resource" path="res://data/blocks/bit_not.tres" id="4_not"]
+[ext_resource type="Resource" path="res://data/blocks/bit_and.tres" id="5_and"]
+[ext_resource type="Resource" path="res://data/blocks/bit_or.tres" id="6_or"]
+[ext_resource type="Script" path="res://data/schema/ore_patch.gd" id="7_ore"]
+[ext_resource type="Script" path="res://data/schema/tutorial_step.gd" id="8_step"]
+[ext_resource type="Script" path="res://data/schema/level_def.gd" id="9_level"]
+
+[sub_resource type="Resource" id="Resource_ore_a"]
+script = ExtResource("7_ore")
+value = 12
+cell = Vector2i(-3, 9)
+size = Vector2i(4, 4)
+
+[sub_resource type="Resource" id="Resource_ore_b"]
+script = ExtResource("7_ore")
+value = 6
+cell = Vector2i(1, 9)
+size = Vector2i(4, 4)
+
+[sub_resource type="Resource" id="TutorialStep_01"]
+script = ExtResource("8_step")
+text = "Vrata XOR dajo 1 tam, kjer se bita razlikujeta, in 0 tam, kjer sta enaka. Tokrat ne delaš z enim bitom, ampak s celimi štiribitnimi števili, bit za bitom. Takih vrat v tovarni ni; sestavil jih boš sam iz vrat NE, IN in ALI."
+
+[sub_resource type="Resource" id="TutorialStep_02"]
+script = ExtResource("8_step")
+text = "Pravilo je: XOR = (A ALI B) IN NE (A IN B). Prvi del zahteva, da je vsaj en bit 1, drugi pa, da nista oba 1. Oboje hkrati drži samo, kadar sta bita različna."
+
+[sub_resource type="Resource" id="TutorialStep_03"]
+script = ExtResource("8_step")
+text = "Pod ladjo sta dve rudi. Leva daje 1100, desna 0110. Ladja pa hoče 1010, in tega ne daje nobena ruda — izračunati ga moraš."
+
+[sub_resource type="Resource" id="TutorialStep_04"]
+script = ExtResource("8_step")
+text = "Izberi rudarja."
+goal = 1
+block = ExtResource("3_miner")
+
+[sub_resource type="Resource" id="TutorialStep_05"]
+script = ExtResource("8_step")
+text = "Postavi dva rudarja drug ob drugem tam, kjer se rudi stikata: levega na 1100, desnega na 0110."
+goal = 2
+block = ExtResource("3_miner")
+amount = 2
+
+[sub_resource type="Resource" id="TutorialStep_06"]
+script = ExtResource("8_step")
+text = "Izberi vrata ALI."
+goal = 1
+block = ExtResource("6_or")
+
+[sub_resource type="Resource" id="TutorialStep_07"]
+script = ExtResource("8_step")
+text = "Postavi vrata ALI tik nad oba rudarja, da pokrijejo oba. Delajo po bitih: 1100 ALI 0110 = 1110. To je prvi del pravila."
+goal = 2
+block = ExtResource("6_or")
+
+[sub_resource type="Resource" id="TutorialStep_08"]
+script = ExtResource("8_step")
+text = "Isti dve števili potrebujejo tudi vrata IN. Vsak rudar pošilja svoje število samo enemu bloku, zato postavi še dva rudarja, enega na vsako rudo."
+goal = 2
+block = ExtResource("3_miner")
+amount = 4
+
+[sub_resource type="Resource" id="TutorialStep_09"]
+script = ExtResource("8_step")
+text = "Postavi vrata IN in jima s trakovi pripelji 1100 z leve rude in 0110 z desne. Dala bosta 0100, torej enico samo tam, kjer sta enici obe."
+goal = 2
+block = ExtResource("5_and")
+
+[sub_resource type="Resource" id="TutorialStep_10"]
+script = ExtResource("8_step")
+text = "Vrata NE postavi tik nad vrata IN. Obrnejo vse štiri bite: NE 0100 = 1011. S tem je drugi del pravila izpolnjen."
+goal = 2
+block = ExtResource("4_not")
+
+[sub_resource type="Resource" id="TutorialStep_11"]
+script = ExtResource("8_step")
+text = "Zdaj oba dela združi: postavi še ena vrata IN in jima pripelji izid vrat ALI in izid vrat NE. 1110 IN 1011 = 1010. Ta vrata so tvoja vrata XOR."
+goal = 2
+block = ExtResource("5_and")
+amount = 2
+
+[sub_resource type="Resource" id="TutorialStep_12"]
+script = ExtResource("8_step")
+text = "Izhod zadnjih vrat IN poveži s trakom do ladje."
+goal = 1
+block = ExtResource("2_conveyor")
+
+[sub_resource type="Resource" id="TutorialStep_13"]
+script = ExtResource("8_step")
+text = "Počakaj, da ladja dobi štiri števila 1010."
+goal = 3
+amount = 4
+
+[sub_resource type="Resource" id="TutorialStep_14"]
+script = ExtResource("8_step")
+text = "Poglej izid po bitih. 1100 in 0110 se razlikujeta na prvem in tretjem mestu, in prav tam ima 1010 enici. Tam, kjer sta bita enaka, je izid 0. Natanko to delajo vrata XOR."
+
+[resource]
+script = ExtResource("9_level")
+title = "Sestavi vrata XOR"
+grade = 10
+group_title = "Bitna matematika"
+ore_patches = Array[ExtResource("7_ore")]([SubResource("Resource_ore_a"), SubResource("Resource_ore_b")])
+goals = Dictionary[int, int]({
+10: 4
+})
+bit_width = 4
+buildable = Array[ExtResource("1_building")]([ExtResource("2_conveyor"), ExtResource("3_miner"), ExtResource("4_not"), ExtResource("5_and"), ExtResource("6_or")])
+tutorial = Array[ExtResource("8_step")]([SubResource("TutorialStep_01"), SubResource("TutorialStep_02"), SubResource("TutorialStep_03"), SubResource("TutorialStep_04"), SubResource("TutorialStep_05"), SubResource("TutorialStep_06"), SubResource("TutorialStep_07"), SubResource("TutorialStep_08"), SubResource("TutorialStep_09"), SubResource("TutorialStep_10"), SubResource("TutorialStep_11"), SubResource("TutorialStep_12"), SubResource("TutorialStep_13"), SubResource("TutorialStep_14")])
