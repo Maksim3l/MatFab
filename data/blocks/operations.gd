@@ -30,6 +30,21 @@ func modulo(a: int, b: int) -> Variant:
 	return a % b if b != 0 else null
 
 
+# Comparisons give 1 for true and 0 for false.
+func less(a: int, b: int) -> int:
+	return 1 if a < b else 0
+
+
+func copy(a: int) -> Array:
+	return [a, a]
+
+
+# Sends `value` out on the left when the condition holds and on the right when it does not. As in Python,
+# every number but 0 counts as true.
+func if_else(value: int, condition: int) -> Array:
+	return [value, null] if condition != 0 else [null, value]
+
+
 func square(a: int) -> int:
 	return a * a
 
