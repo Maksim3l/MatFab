@@ -5,7 +5,7 @@ func tick(building: BuildingState) -> void:
 	var def := building.def
 	for i in def.inputs.size():
 		if def.inputs[i].source == PortDef.Source.ORE:
-			building.inputs[i] = sim().ore.get(Ports.world_cell(building, def.inputs[i]))
+			building.inputs[i] = sim().ore_number(Ports.world_cell(building, def.inputs[i]), building.mined)
 	if not building.inputs.has(null) and building.outputs.count(null) == building.outputs.size():
 		building.timer += 1
 		if building.timer >= building.duration_ticks():
@@ -25,6 +25,7 @@ func fire(building: BuildingState) -> void:
 	for i in def.inputs.size():
 		if def.inputs[i].source == PortDef.Source.NEIGHBOR:
 			building.inputs[i] = null
+	building.mined += 1
 	building.timer = 0
 
 

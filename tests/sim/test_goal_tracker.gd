@@ -63,3 +63,18 @@ func test_mothership_accepts_from_all_four_sides() -> void:
 	assert_true(sim.offer(Vector2i(2, 4), PortDef.Side.UP, 4))
 	assert_true(sim.offer(Vector2i(-1, 2), PortDef.Side.RIGHT, 9))
 	assert_eq(sim.tracker.received, {2: 1, 3: 1, 4: 1, 9: 1} as Dictionary[int, int])
+
+
+func test_a_strict_tracker_starts_over_on_a_wrong_number() -> void:
+	tracker = GoalTracker.new({2: 2, 3: 1} as Dictionary[int, int], true)
+	watch_signals(tracker)
+	for number in [2, 2]:
+		tracker.receive(number)
+	assert_eq(tracker.current_goal(), 3)
+	tracker.receive(7)
+	assert_signal_emitted_with_parameters(tracker, "rejected", [7])
+	assert_signal_emitted_with_parameters(tracker, "goal_changed", [2])
+	assert_eq(tracker.received.size(), 0)
+	for number in [2, 3, 2]:
+		tracker.receive(number)
+	assert_true(tracker.is_complete(), "right numbers finish it, in any order")
