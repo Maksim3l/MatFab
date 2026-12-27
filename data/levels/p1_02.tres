@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="LevelDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="1_building"]
+[ext_resource type="Resource" path="res://data/blocks/conveyor.tres" id="2_conveyor"]
+[ext_resource type="Resource" path="res://data/blocks/miner.tres" id="2_miner"]
+[ext_resource type="Resource" path="res://data/blocks/copy.tres" id="2_copy"]
+[ext_resource type="Resource" path="res://data/blocks/less.tres" id="2_less"]
+[ext_resource type="Resource" path="res://data/blocks/if_else.tres" id="2_if_else"]
+[ext_resource type="Resource" path="res://data/blocks/sum.tres" id="2_sum"]
+[ext_resource type="Script" path="res://data/schema/ore_patch.gd" id="3_ore_patch"]
+[ext_resource type="Script" path="res://data/schema/tutorial_step.gd" id="4_tutorial_step"]
+[ext_resource type="Script" path="res://data/schema/level_def.gd" id="5_level_def"]
+
+[sub_resource type="Resource" id="Resource_ore_x"]
+script = ExtResource("3_ore_patch")
+sequence = Array[int]([4, 12, 7, 15])
+label = "x"
+cell = Vector2i(0, 11)
+
+[sub_resource type="Resource" id="Resource_ore_ten_left"]
+script = ExtResource("3_ore_patch")
+value = 10
+cell = Vector2i(-4, 8)
+
+[sub_resource type="Resource" id="Resource_ore_ten_right"]
+script = ExtResource("3_ore_patch")
+value = 10
+cell = Vector2i(3, 10)
+
+[sub_resource type="Resource" id="TutorialStep_01"]
+script = ExtResource("4_tutorial_step")
+text = "Zanka for vzame števila iz seznama eno za drugim: 4, 12, 7 in 15, nato začne znova. Ruda z oznako x dela enako: rudar vsakič izkoplje naslednje število."
+
+[sub_resource type="Resource" id="TutorialStep_02"]
+script = ExtResource("4_tutorial_step")
+text = "Če je x manjši od 10, program izpiše x + 10, sicer izpiše x. Iz 4 nastane 14, 12 ostane 12, iz 7 nastane 17 in 15 ostane 15."
+
+[sub_resource type="Resource" id="TutorialStep_03"]
+script = ExtResource("4_tutorial_step")
+text = "Pozor: tukaj ladja preverja izpis. Če dobi število, ki ga program ne bi izpisal, se vse štetje začne znova."
+
+[sub_resource type="Resource" id="TutorialStep_04"]
+script = ExtResource("4_tutorial_step")
+text = "Na rudo x postavi enega rudarja."
+goal = 2
+block = ExtResource("2_miner")
+
+[sub_resource type="Resource" id="TutorialStep_05"]
+script = ExtResource("4_tutorial_step")
+text = "Program x uporabi dvakrat: v pogoju in v izpisu. Nad rudarja postavi blok Kopija, ki x pošlje na oba izhoda."
+goal = 2
+block = ExtResource("2_copy")
+
+[sub_resource type="Resource" id="TutorialStep_06"]
+script = ExtResource("4_tutorial_step")
+text = "Desno kopijo pripelji v levi vhod bloka <, v desni vhod pa desetko. Blok da 1, če je x < 10, sicer 0."
+goal = 2
+block = ExtResource("2_less")
+
+[sub_resource type="Resource" id="TutorialStep_07"]
+script = ExtResource("4_tutorial_step")
+text = "Zdaj blok if: v levi vhod gre druga kopija x, v desni pa rezultat bloka <."
+goal = 2
+block = ExtResource("2_if_else")
+
+[sub_resource type="Resource" id="TutorialStep_08"]
+script = ExtResource("4_tutorial_step")
+text = "Levi izhod je veja if, desni je veja else. V veji if prištej 10 s seštevalnikom."
+goal = 2
+block = ExtResource("2_sum")
+
+[sub_resource type="Resource" id="TutorialStep_09"]
+script = ExtResource("4_tutorial_step")
+text = "Izhod seštevalnika in desni izhod bloka if poveži z ladjo, vsakega po svojem traku. Ko ladja vsak izpis dobi trikrat, je program izveden."
+
+[resource]
+script = ExtResource("5_level_def")
+title = "Pogoj if in else"
+grade = 11
+group_title = "Programiranje 1"
+ore_patches = Array[ExtResource("3_ore_patch")]([SubResource("Resource_ore_x"), SubResource("Resource_ore_ten_left"), SubResource("Resource_ore_ten_right")])
+goals = Dictionary[int, int]({
+14: 3,
+12: 3,
+17: 3,
+15: 3
+})
+strict = true
+code = "for x in [4, 12, 7, 15]:
+    if x < 10:
+        print(x + 10)
+    else:
+        print(x)"
+buildable = Array[ExtResource("1_building")]([ExtResource("2_conveyor"), ExtResource("2_miner"), ExtResource("2_copy"), ExtResource("2_less"), ExtResource("2_if_else"), ExtResource("2_sum")])
+tutorial = Array[ExtResource("4_tutorial_step")]([SubResource("TutorialStep_01"), SubResource("TutorialStep_02"), SubResource("TutorialStep_03"), SubResource("TutorialStep_04"), SubResource("TutorialStep_05"), SubResource("TutorialStep_06"), SubResource("TutorialStep_07"), SubResource("TutorialStep_08"), SubResource("TutorialStep_09")])
