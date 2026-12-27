@@ -25,6 +25,11 @@ func divide(a: int, b: int) -> Variant:
 	return a / b
 
 
+# The remainder of a : b, as % gives it in Python; there is none when b is 0.
+func modulo(a: int, b: int) -> Variant:
+	return a % b if b != 0 else null
+
+
 func square(a: int) -> int:
 	return a * a
 

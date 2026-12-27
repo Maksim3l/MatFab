@@ -13,6 +13,7 @@ extends Node
 func _ready() -> void:
 	world_view.show_sim(Game.sim, Game.clock, Game.level.buildable)
 	hud.show_goals(Game.sim.tracker, Game.sim.operations.bit_width)
+	hud.show_code(Game.level.code)
 	hud.show_toolbar(world_view.build_tool)
 	hud.pause_pressed.connect(pause)
 	hud.info_pressed.connect(open_info)
