@@ -29,7 +29,7 @@ cell = Vector2i(3, 10)
 
 [sub_resource type="Resource" id="TutorialStep_01"]
 script = ExtResource("4_tutorial_step")
-text = "Zanka for vzame števila iz seznama eno za drugim: 4, 12, 7 in 15, nato začne znova. Ruda z oznako x dela enako: rudar vsakič izkoplje naslednje število."
+text = "Kot pri zanki for rudar na rudi x koplje števila iz seznama eno za drugim: 4, 12, 7 in 15."
 
 [sub_resource type="Resource" id="TutorialStep_02"]
 script = ExtResource("4_tutorial_step")

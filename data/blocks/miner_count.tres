@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/port_def.gd" id="1_port"]
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="2_building"]
+
+[sub_resource type="Resource" id="Resource_ore"]
+script = ExtResource("1_port")
+source = 1
+
+[sub_resource type="Resource" id="Resource_out"]
+script = ExtResource("1_port")
+side = 0
+
+[resource]
+script = ExtResource("2_building")
+display_name = "Rudar do X"
+description = "Na rudi X koplje po vrsti 1, 2, 3 in tako naprej do X, nato začne znova."
+symbol = "1..X"
+inputs = Array[ExtResource("1_port")]([SubResource("Resource_ore")])
+outputs = Array[ExtResource("1_port")]([SubResource("Resource_out")])
+operation = &"mine_count"
+duration = 1.0

@@ -2,6 +2,9 @@ class_name SaveStore extends RefCounted
 
 # store_var keeps ints, Vector2i and StringName with their types, so saved ids and cells load back as written.
 
+# What a building remembers besides its slots and timer: how far a miner and a loop have come.
+const STATE_FIELDS: Array[StringName] = [&"mined", &"looping"]
+
 var root: String
 
 
@@ -36,14 +39,15 @@ func has_world(level_id: StringName) -> bool:
 	return FileAccess.file_exists(world_path(level_id))
 
 
-# Every building except the mothership as [def_id, origin, rotation, inputs, outputs, timer], and the goal counts.
+# Every building except the mothership as [def_id, origin, rotation, inputs, outputs, timer, state], and the goal
+# counts. `state` holds the STATE_FIELDS; saves from before it have six entries.
 func save_world(level_id: StringName, sim: Simulation) -> void:
 	DirAccess.make_dir_recursive_absolute(world_path(level_id).get_base_dir())
 	var buildings: Array = []
 	for building in sim.buildings:
 		if building.def.behavior != BuildingDef.Behavior.MOTHERSHIP:
-			buildings.append([building.def.id, building.origin, building.rotation, building.inputs, building.outputs, building.timer])
-	write(world_path(level_id), {"buildings": buildings, "received": sim.tracker.received})
+			buildings.append([building.def.id, building.origin, building.rotation, building.inputs, building.outputs, building.timer, state_of(building)])
+	write(world_path(level_id), {"buildings": buildings, "received": sim.tracker.received, "pass_running": sim.pass_running})
 
 
 # Loads onto a sim fresh from its level. Unknown def ids are skipped and slot arrays are resized to the
@@ -60,8 +64,20 @@ func load_world(level_id: StringName, sim: Simulation) -> bool:
 		building.inputs = resized(entry[3], building.inputs.size())
 		building.outputs = resized(entry[4], building.outputs.size())
 		building.timer = entry[5]
+		if entry.size() > 6:
+			for field in STATE_FIELDS:
+				if entry[6].has(field):
+					building.set(field, entry[6][field])
+	sim.pass_running = stored.get("pass_running", false)
 	sim.tracker.received.assign(stored.get("received", {}))
 	return true
+
+
+static func state_of(building: BuildingState) -> Dictionary:
+	var state := {}
+	for field in STATE_FIELDS:
+		state[field] = building.get(field)
+	return state
 
 
 static func resized(slots: Array, count: int) -> Array:

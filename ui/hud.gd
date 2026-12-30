@@ -152,7 +152,7 @@ func make_slot(def: BuildingDef, slot: int) -> Button:
 func symbol_tile(def: BuildingDef) -> Label:
 	var tile := Label.new()
 	tile.text = def.symbol
-	tile.add_theme_font_size_override("font_size", SYMBOL_FONT_SIZE)
+	tile.add_theme_font_size_override("font_size", NumberText.fitted_font_size(ThemeDB.fallback_font, def.symbol, SYMBOL_FONT_SIZE, SLOT_SIZE.x - 28))
 	var box := StyleBoxFlat.new()
 	box.bg_color = BuildingView.FILL_COLOR
 	box.border_color = BuildingView.BORDER_COLOR

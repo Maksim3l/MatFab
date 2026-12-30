@@ -9,6 +9,7 @@ const BELT_STRAIGHT := preload("res://assets/real/belt_gor_dol.png")
 const BELT_TURN_RIGHT := preload("res://assets/real/belt_zavoj_desno.png")
 const BELT_TURN_LEFT := preload("res://assets/real/belt_zavoj_levo.png")
 const PORT_COLOR := Color("f0c35a")
+const PORT_FONT_SIZE := 13
 const GOAL_RADIUS := 0.62
 const GOAL_FONT_SIZE := 72
 const GOAL_PROGRESS_FONT_SIZE := 34
@@ -40,19 +41,71 @@ func draw_placeholder(def: BuildingDef, origin: Vector2i, rotation: int, alpha: 
 	var size := Ports.rotated_size(def.size, rotation)
 	if def.sprite != null:
 		draw_sprite(def, Grid.cells_rect(origin, size).get_center(), rotation, Color(tint, alpha))
+	elif not def.holes.is_empty():
+		draw_frame(def, origin, rotation, alpha, tint)
 	else:
 		var rect := Grid.cells_rect(origin, size).grow(-4)
 		draw_rect(rect, FILL_COLOR * tint * Color(1, 1, 1, alpha))
 		draw_rect(rect, BORDER_COLOR * tint * Color(1, 1, 1, alpha), false, 3.0)
-		var font_size := SYMBOL_FONT_SIZE * mini(size.x, size.y)
+		# Port labels need room on both sides of the symbol.
+		var has_labels := (def.inputs + def.outputs).any(func(port: PortDef) -> bool: return port.label != "")
+		var symbol_width := rect.size.x - (56 if has_labels else 12)
+		var font_size := NumberText.fitted_font_size(ThemeDB.fallback_font, def.symbol, SYMBOL_FONT_SIZE * mini(size.x, size.y), symbol_width)
 		var baseline := rect.position + Vector2(0, rect.size.y * 0.5 + font_size * 0.35)
 		draw_string(ThemeDB.fallback_font, baseline, def.symbol, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size, Color(SYMBOL_COLOR, alpha))
 	var probe := BuildingState.new(def, origin, rotation)
 	for port in def.inputs:
 		if port.source == PortDef.Source.NEIGHBOR:
 			draw_port_mark(Ports.world_cell(probe, port), Ports.world_side(probe, port), false, alpha)
+			draw_port_label(probe, port, alpha)
 	for port in def.outputs:
 		draw_port_mark(Ports.world_cell(probe, port), Ports.world_side(probe, port), true, alpha)
+		draw_port_label(probe, port, alpha)
+
+
+# A block with holes, cell by cell, with its outline only where it borders a cell it leaves free. The symbol goes
+# on the block's top row, the bar above the mouth of a while block.
+func draw_frame(def: BuildingDef, origin: Vector2i, rotation: int, alpha: float, tint: Color) -> void:
+	var covered := Ports.covered_cells(def.size, origin, rotation, def.holes)
+	var fill := FILL_COLOR * tint * Color(1, 1, 1, alpha)
+	var border := BORDER_COLOR * tint * Color(1, 1, 1, alpha)
+	for cell in covered:
+		draw_rect(Grid.cells_rect(cell, Vector2i.ONE), fill)
+	for cell in covered:
+		var rect := Grid.cells_rect(cell, Vector2i.ONE).grow(-1.5)
+		var corners := [rect.position, rect.position + Vector2(rect.size.x, 0), rect.end, rect.position + Vector2(0, rect.size.y)]
+		for side in 4:
+			if not covered.has(cell + Ports.direction(side)):
+				draw_line(corners[side], corners[(side + 1) % 4], border, 3.0)
+	var first := origin + Ports.rotate_cell(Vector2i.ZERO, def.size, rotation)
+	var last := origin + Ports.rotate_cell(Vector2i(def.size.x - 1, 0), def.size, rotation)
+	var top_left := Vector2i(mini(first.x, last.x), mini(first.y, last.y))
+	var bar := Grid.cells_rect(top_left, (first - last).abs() + Vector2i.ONE).grow(-4)
+	var font_size := NumberText.fitted_font_size(ThemeDB.fallback_font, def.symbol, SYMBOL_FONT_SIZE, bar.size.x - 12)
+	var baseline := bar.position + Vector2(0, bar.size.y * 0.5 + font_size * 0.35)
+	draw_string(ThemeDB.fallback_font, baseline, def.symbol, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, font_size, Color(SYMBOL_COLOR, alpha))
+
+
+# Just inside the edge the port is on; on the left and right edges the text starts and ends there.
+func draw_port_label(building: BuildingState, port: PortDef, alpha: float) -> void:
+	if port.label == "":
+		return
+	var side := Ports.world_side(building, port)
+	var width := float(Grid.CELL_SIZE)
+	var at := Grid.cell_center(Ports.world_cell(building, port)) + Vector2(-width * 0.5, PORT_FONT_SIZE * 0.35)
+	var alignment := HORIZONTAL_ALIGNMENT_CENTER
+	match side:
+		PortDef.Side.UP:
+			at.y -= width * 0.27
+		PortDef.Side.DOWN:
+			at.y += width * 0.27
+		PortDef.Side.LEFT:
+			at.x += width * 0.2
+			alignment = HORIZONTAL_ALIGNMENT_LEFT
+		PortDef.Side.RIGHT:
+			at.x -= width * 0.2
+			alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	draw_string(ThemeDB.fallback_font, at, port.label, alignment, width, PORT_FONT_SIZE, Color(PORT_COLOR, alpha))
 
 
 # A small triangle on the port edge, pointing out of the building for outputs and into it for inputs.

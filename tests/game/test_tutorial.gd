@@ -104,7 +104,7 @@ func test_tutorial_level_layout_delivers_3_and_4() -> void:
 # The how-to-play level, the two bits levels (one introduces the logic gates, the other builds XOR
 # out of them) and the programming levels.
 func test_only_the_tutorial_levels_have_a_tutorial() -> void:
-	var tutorial_levels: Array[StringName] = [&"r0_01", &"bit_01", &"bit_02", &"p1_01", &"p1_02"]
+	var tutorial_levels: Array[StringName] = [&"r0_01", &"bit_01", &"bit_02", &"p1_01", &"p1_02", &"p1_03"]
 	for level in Registry.levels_sorted:
 		assert_eq(level.tutorial.is_empty(), not tutorial_levels.has(level.id), "%s" % level.id)
 

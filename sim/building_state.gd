@@ -7,9 +7,11 @@ var rotation: int
 var inputs: Array = []
 var outputs: Array = []
 var timer := 0
-# How many numbers this building has dug; picks the next one on ore that holds a sequence. Worlds do not
-# save it, so a loaded miner starts its sequence over.
+# How many numbers this building has dug; picks the next one on ore that holds a sequence and for
+# the miner that counts.
 var mined := 0
+# A loop block whose number is out in the loop body.
+var looping := false
 
 
 func _init(building_def: BuildingDef, at: Vector2i, quarter_turns: int) -> void:
@@ -20,12 +22,17 @@ func _init(building_def: BuildingDef, at: Vector2i, quarter_turns: int) -> void:
 	outputs.resize(def.outputs.size())
 
 
+# True while a loop block has a number on its way through its body.
+func in_loop() -> bool:
+	return looping
+
+
 func size() -> Vector2i:
 	return Ports.rotated_size(def.size, rotation)
 
 
 func covered_cells() -> Array[Vector2i]:
-	return Ports.covered_cells(def.size, origin, rotation)
+	return Ports.covered_cells(def.size, origin, rotation, def.holes)
 
 
 func front_side() -> int:

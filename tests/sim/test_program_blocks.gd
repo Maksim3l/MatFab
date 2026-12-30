@@ -8,6 +8,13 @@ func test_less_gives_one_for_true_and_zero_for_false() -> void:
 	assert_eq(ops.less(10, 10), 0, "10 is not less than 10")
 
 
+func test_greater_gives_one_for_true_and_zero_for_false() -> void:
+	var ops := Operations.new()
+	assert_eq(ops.greater(17, 4), 1)
+	assert_eq(ops.greater(2, 4), 0)
+	assert_eq(ops.greater(4, 4), 0, "4 is not greater than 4")
+
+
 # Runs one block on the given inputs, from left to right, and returns what waits on its outputs.
 func outputs_of(id: StringName, inputs: Array) -> Array:
 	var sim := SimFixture.empty_sim()

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/port_def.gd" id="1_port"]
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="2_building"]
+
+[sub_resource type="Resource" id="Port_x"]
+script = ExtResource("1_port")
+label = "x"
+cell = Vector2i(0, 2)
+side = 2
+
+[sub_resource type="Resource" id="Port_back"]
+script = ExtResource("1_port")
+cell = Vector2i(1, 0)
+side = 2
+
+[sub_resource type="Resource" id="Port_body"]
+script = ExtResource("1_port")
+cell = Vector2i(1, 2)
+side = 0
+
+[sub_resource type="Resource" id="Port_done"]
+script = ExtResource("1_port")
+label = "ven"
+cell = Vector2i(0, 0)
+side = 0
+
+[resource]
+script = ExtResource("2_building")
+display_name = "Zanka while"
+description = "while x > 4: x pride spodaj levo. V usta bloka postavi telo zanke: blok mu x pošlje od spodaj in ga zgoraj dobi nazaj. Ko x > 4 ne drži več, gre x zgoraj levo ven."
+symbol = "while x > 4"
+behavior = 3
+size = Vector2i(3, 3)
+holes = Array[Vector2i]([Vector2i(1, 1), Vector2i(2, 1), Vector2i(2, 2)])
+inputs = Array[ExtResource("1_port")]([SubResource("Port_x"), SubResource("Port_back")])
+outputs = Array[ExtResource("1_port")]([SubResource("Port_body"), SubResource("Port_done")])
+operation = &"greater"
+compare_to = 4

@@ -4,7 +4,6 @@
 [ext_resource type="Resource" path="res://data/blocks/conveyor.tres" id="2_conveyor"]
 [ext_resource type="Resource" path="res://data/blocks/miner.tres" id="3_miner"]
 [ext_resource type="Resource" path="res://data/blocks/modulo.tres" id="4_modulo"]
-[ext_resource type="Resource" path="res://data/blocks/sum.tres" id="5_sum"]
 [ext_resource type="Script" path="res://data/schema/ore_patch.gd" id="6_ore"]
 [ext_resource type="Script" path="res://data/schema/tutorial_step.gd" id="7_step"]
 [ext_resource type="Script" path="res://data/schema/level_def.gd" id="8_level"]
@@ -23,54 +22,32 @@ size = Vector2i(4, 4)
 
 [sub_resource type="Resource" id="TutorialStep_01"]
 script = ExtResource("7_step")
-text = "Levo zgoraj je kratek program v Pythonu. Namesto tipkanja ga tokrat sestavi kot tovarno: vsaka vrednost je število na traku, vsak operator pa je blok."
+text = "Levo zgoraj je kratek program v Pythonu. Sestavi ga kot tovarno: vsaka vrednost je število na traku, vsak operator je blok."
 
 [sub_resource type="Resource" id="TutorialStep_02"]
 script = ExtResource("7_step")
-text = "Spremenljivki sta rudi pod ladjo: x = 17 je leva, y = 5 je desna. Ukaz print pomeni, da rezultat pošlješ na ladjo. Tovarna program ponavlja, zato ladja vsak izpis dobi petkrat."
+text = "Rudi pod ladjo sta spremenljivki: levo x = 17, desno y = 5. print pomeni, da rezultat pošlješ na ladjo."
 
 [sub_resource type="Resource" id="TutorialStep_03"]
 script = ExtResource("7_step")
-text = "Operator % vrne ostanek pri deljenju. 17 : 5 je 3 in ostane 2, zato je 17 % 5 = 2."
+text = "Operator % vrne ostanek pri deljenju. 17 : 5 je 3, ostane 2. Torej je 17 % 5 = 2."
 
 [sub_resource type="Resource" id="TutorialStep_04"]
 script = ExtResource("7_step")
-text = "Začni s print(x % y). Postavi dva rudarja drugega ob drugem na vrh rude: levega na 17, desnega na 5."
+text = "Na vrh vsake rude postavi rudarja: levega na 17, desnega na 5."
 goal = 2
 block = ExtResource("3_miner")
 amount = 2
 
 [sub_resource type="Resource" id="TutorialStep_05"]
 script = ExtResource("7_step")
-text = "Tik nad rudarja postavi blok %. Vrstni red je pomemben: v levi vhod gre x, v desnega y. Obrnjeno, 5 % 17, bi dalo 5."
+text = "Tik nad rudarja postavi blok %. V levi vhod gre x, v desni y."
 goal = 2
 block = ExtResource("4_modulo")
 
 [sub_resource type="Resource" id="TutorialStep_06"]
 script = ExtResource("7_step")
-text = "Izhod bloka % s tekočim trakom poveži z ladjo."
-goal = 2
-block = ExtResource("2_conveyor")
-
-[sub_resource type="Resource" id="TutorialStep_07"]
-script = ExtResource("7_step")
-text = "Počakaj, da ladja dobi pet dvojk."
-goal = 3
-amount = 5
-
-[sub_resource type="Resource" id="TutorialStep_08"]
-script = ExtResource("7_step")
-text = "Zdaj je na vrsti print(x + x % y). Python najprej izračuna %, šele nato +, tako kot ima množenje prednost pred seštevanjem. Torej 17 + 2 = 19 in ne (17 + 17) % 5 = 4."
-
-[sub_resource type="Resource" id="TutorialStep_09"]
-script = ExtResource("7_step")
-text = "Rezultat bloka % zato ne gre več na ladjo, ampak v seštevalnik. V njegov drugi vhod pripelji še en x z novega rudarja. Trak, ki je v napoto, izbriši."
-goal = 2
-block = ExtResource("5_sum")
-
-[sub_resource type="Resource" id="TutorialStep_10"]
-script = ExtResource("7_step")
-text = "Izhod seštevalnika poveži z ladjo. Ko dobi pet devetnajstic, je program izveden."
+text = "Izhod bloka % s trakom poveži z ladjo. Ko ladja dobi pet dvojk, je program izveden."
 
 [resource]
 script = ExtResource("8_level")
@@ -79,12 +56,10 @@ grade = 11
 group_title = "Programiranje 1"
 ore_patches = Array[ExtResource("6_ore")]([SubResource("Resource_ore_x"), SubResource("Resource_ore_y")])
 goals = Dictionary[int, int]({
-2: 5,
-19: 5
+2: 5
 })
 code = "x = 17
 y = 5
-print(x % y)
-print(x + x % y)"
-buildable = Array[ExtResource("1_building")]([ExtResource("2_conveyor"), ExtResource("3_miner"), ExtResource("4_modulo"), ExtResource("5_sum")])
-tutorial = Array[ExtResource("7_step")]([SubResource("TutorialStep_01"), SubResource("TutorialStep_02"), SubResource("TutorialStep_03"), SubResource("TutorialStep_04"), SubResource("TutorialStep_05"), SubResource("TutorialStep_06"), SubResource("TutorialStep_07"), SubResource("TutorialStep_08"), SubResource("TutorialStep_09"), SubResource("TutorialStep_10")])
+print(x % y)"
+buildable = Array[ExtResource("1_building")]([ExtResource("2_conveyor"), ExtResource("3_miner"), ExtResource("4_modulo")])
+tutorial = Array[ExtResource("7_step")]([SubResource("TutorialStep_01"), SubResource("TutorialStep_02"), SubResource("TutorialStep_03"), SubResource("TutorialStep_04"), SubResource("TutorialStep_05"), SubResource("TutorialStep_06")])

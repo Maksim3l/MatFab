@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="LevelDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="1_building"]
+[ext_resource type="Resource" path="res://data/blocks/conveyor.tres" id="2_conveyor"]
+[ext_resource type="Resource" path="res://data/blocks/miner.tres" id="2_miner"]
+[ext_resource type="Resource" path="res://data/blocks/while_loop.tres" id="2_while_loop"]
+[ext_resource type="Resource" path="res://data/blocks/subtract.tres" id="2_subtract"]
+[ext_resource type="Script" path="res://data/schema/ore_patch.gd" id="3_ore_patch"]
+[ext_resource type="Script" path="res://data/schema/tutorial_step.gd" id="4_tutorial_step"]
+[ext_resource type="Script" path="res://data/schema/level_def.gd" id="5_level_def"]
+
+[sub_resource type="Resource" id="Ore_x"]
+script = ExtResource("3_ore_patch")
+value = 17
+label = "x"
+cell = Vector2i(-1, 10)
+
+[sub_resource type="Resource" id="Ore_five"]
+script = ExtResource("3_ore_patch")
+value = 5
+cell = Vector2i(3, 9)
+
+[sub_resource type="Resource" id="TutorialStep_01"]
+script = ExtResource("4_tutorial_step")
+text = "Zanka while ponavlja telo, dokler pogoj drži. Iz 17 nastane 12, nato 7 in 2. Potem 2 > 4 ne drži več in program izpiše 2."
+
+[sub_resource type="Resource" id="TutorialStep_02"]
+script = ExtResource("4_tutorial_step")
+text = "Na rudo x postavi rudarja, v desni stolpec, nad njega pa blok while. Vhod x je spodaj levo."
+goal = 2
+block = ExtResource("2_while_loop")
+
+[sub_resource type="Resource" id="TutorialStep_03"]
+script = ExtResource("4_tutorial_step")
+text = "Blok while ima obliko črke C. V njegova usta postavi odštevalnik: to je telo zanke. Blok mu x sam pošlje od spodaj in ga zgoraj dobi nazaj."
+goal = 2
+block = ExtResource("2_subtract")
+
+[sub_resource type="Resource" id="TutorialStep_04"]
+script = ExtResource("4_tutorial_step")
+text = "Odštevalnik rabi še petico. Na rudo 5 postavi rudarja, tik pod desno polovico odštevalnika."
+
+[sub_resource type="Resource" id="TutorialStep_05"]
+script = ExtResource("4_tutorial_step")
+text = "Izhod ven zgoraj levo s trakom poveži z ladjo. Ko ladja dobi tri dvojke, je program izveden."
+
+[resource]
+script = ExtResource("5_level_def")
+title = "Zanka while"
+grade = 11
+group_title = "Programiranje 1"
+ore_patches = Array[ExtResource("3_ore_patch")]([SubResource("Ore_x"), SubResource("Ore_five")])
+goals = Dictionary[int, int]({
+2: 3
+})
+strict = true
+code = "x = 17
+while x > 4:
+    x = x - 5
+print(x)"
+buildable = Array[ExtResource("1_building")]([ExtResource("2_conveyor"), ExtResource("2_miner"), ExtResource("2_while_loop"), ExtResource("2_subtract")])
+tutorial = Array[ExtResource("4_tutorial_step")]([SubResource("TutorialStep_01"), SubResource("TutorialStep_02"), SubResource("TutorialStep_03"), SubResource("TutorialStep_04"), SubResource("TutorialStep_05")])

@@ -34,8 +34,15 @@ static func side_toward(from_cell: Vector2i, to_cell: Vector2i) -> int:
 	return DIRECTIONS.find((to_cell - from_cell).sign())
 
 
-static func covered_cells(size: Vector2i, origin: Vector2i, quarter_turns: int) -> Array[Vector2i]:
+# `holes` are cells of the unturned block that it leaves free.
+static func covered_cells(size: Vector2i, origin: Vector2i, quarter_turns: int, holes: Array[Vector2i] = []) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
+	if not holes.is_empty():
+		for y in size.y:
+			for x in size.x:
+				if not holes.has(Vector2i(x, y)):
+					cells.append(origin + rotate_cell(Vector2i(x, y), size, quarter_turns))
+		return cells
 	var rotated := rotated_size(size, quarter_turns)
 	for y in rotated.y:
 		for x in rotated.x:

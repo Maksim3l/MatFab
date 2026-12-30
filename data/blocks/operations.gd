@@ -5,6 +5,21 @@ func mine(ore: int) -> int:
 	return ore
 
 
+# How many numbers the miner that is digging now has dug before this one.
+var mined := 0
+var random := RandomNumberGenerator.new()
+
+
+# random.randint(1, ore)
+func mine_random(ore: int) -> Variant:
+	return random.randi_range(1, ore) if ore >= 1 else null
+
+
+# The next number of range(1, ore + 1), starting over at the end.
+func mine_count(ore: int) -> Variant:
+	return mined % ore + 1 if ore >= 1 else null
+
+
 func sum(a: int, b: int) -> int:
 	return a + b
 
@@ -33,6 +48,14 @@ func modulo(a: int, b: int) -> Variant:
 # Comparisons give 1 for true and 0 for false.
 func less(a: int, b: int) -> int:
 	return 1 if a < b else 0
+
+
+func increment(a: int) -> int:
+	return a + 1
+
+
+func greater(a: int, b: int) -> int:
+	return 1 if a > b else 0
 
 
 func copy(a: int) -> Array:

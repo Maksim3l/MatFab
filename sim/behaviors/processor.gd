@@ -10,6 +10,11 @@ func tick(building: BuildingState) -> void:
 		building.timer += 1
 		if building.timer >= building.duration_ticks():
 			fire(building)
+	send_outputs(building)
+
+
+func send_outputs(building: BuildingState) -> void:
+	var def := building.def
 	for i in def.outputs.size():
 		var number: Variant = building.outputs[i]
 		if number != null and sim().offer(Ports.world_cell(building, def.outputs[i]), Ports.world_side(building, def.outputs[i]), number):
@@ -18,6 +23,7 @@ func tick(building: BuildingState) -> void:
 
 func fire(building: BuildingState) -> void:
 	var def := building.def
+	sim().operations.mined = building.mined
 	var result: Variant = sim().operations.callv(def.operation, building.inputs)
 	var results: Array = result if result is Array else [result]
 	for i in building.outputs.size():
@@ -25,6 +31,8 @@ func fire(building: BuildingState) -> void:
 	for i in def.inputs.size():
 		if def.inputs[i].source == PortDef.Source.NEIGHBOR:
 			building.inputs[i] = null
+		else:
+			sim().dug(Ports.world_cell(building, def.inputs[i]))
 	building.mined += 1
 	building.timer = 0
 

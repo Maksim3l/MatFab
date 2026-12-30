@@ -100,3 +100,21 @@ func test_restart_starts_from_the_layout_and_continue_loads_the_save() -> void:
 	Game.save_store = game_store
 	Game.sim = null
 	Game.level = null
+
+
+# A loop that forgot where it was would wait for a number it no longer expects.
+func test_a_loop_goes_on_where_it_was_after_loading() -> void:
+	level = Registry.levels[&"p1_03"]
+	var sim := Simulation.from_level(level, Registry.buildings)
+	sim.place(&"while_loop", Vector2i(1, 7), 0)
+	sim.place(&"miner", Vector2i(1, 10), 0)
+	sim.place(&"subtract", Vector2i(2, 8), 0)
+	sim.place(&"miner", Vector2i(3, 9), 0)
+	while not sim.building_at(Vector2i(1, 7)).looping:
+		sim.step()
+	store.save_world(level.id, sim)
+	var loaded := Simulation.from_level(level, Registry.buildings)
+	store.load_world(level.id, loaded)
+	var block := loaded.building_at(Vector2i(1, 7))
+	assert_true(block.looping)
+	assert_eq(loaded.building_at(Vector2i(1, 10)).mined, sim.building_at(Vector2i(1, 10)).mined)

@@ -9,6 +9,8 @@ var cells: Dictionary[Vector2i, BuildingState] = {}
 var ore: Dictionary[Vector2i, int] = {}
 # The patch under each cell whose ore holds a sequence; `ore` has only its first number.
 var sequence_ore: Dictionary[Vector2i, OrePatch] = {}
+# A number from one_by_one ore is on its way and the ship has had no output since.
+var pass_running := false
 # Placement order; step() ticks in this order.
 var buildings: Array[BuildingState] = []
 var operations := Operations.new()
@@ -25,6 +27,7 @@ func _init(building_defs: Dictionary[StringName, BuildingDef], map_bounds: Rect2
 	behaviors[BuildingDef.Behavior.PROCESSOR] = ProcessorBehavior.new(self)
 	behaviors[BuildingDef.Behavior.MOTHERSHIP] = MothershipBehavior.new(self)
 	behaviors[BuildingDef.Behavior.CONVEYOR] = ConveyorBehavior.new(self)
+	behaviors[BuildingDef.Behavior.WHILE] = WhileBehavior.new(self)
 
 
 # Every cell in level data is relative to the mothership, which sits at (0, 0).
@@ -76,10 +79,21 @@ func offer(cell: Vector2i, side: int, number: int) -> bool:
 	return behavior != null and behavior.accept(target, target_cell, Ports.opposite_side(side), number)
 
 
-# The number a miner on `cell` digs after `mined` others, or null without ore.
+# The number a miner on `cell` digs after `mined` others, or null without ore or while one_by_one ore waits.
 func ore_number(cell: Vector2i, mined: int) -> Variant:
 	var patch: OrePatch = sequence_ore.get(cell)
-	return patch.sequence[mined % patch.sequence.size()] if patch != null else ore.get(cell)
+	if patch == null:
+		return ore.get(cell)
+	if patch.one_by_one and pass_running:
+		return null
+	return patch.sequence[mined % patch.sequence.size()]
+
+
+# Called when a building has used the ore on `cell`.
+func dug(cell: Vector2i) -> void:
+	var patch: OrePatch = sequence_ore.get(cell)
+	if patch != null and patch.one_by_one:
+		pass_running = true
 
 
 func building_at(cell: Vector2i) -> BuildingState:
@@ -90,7 +104,7 @@ func can_place(def_id: StringName, origin: Vector2i, rotation: int) -> bool:
 	var def: BuildingDef = defs.get(def_id)
 	if def == null:
 		return false
-	for cell in Ports.covered_cells(def.size, origin, rotation):
+	for cell in Ports.covered_cells(def.size, origin, rotation, def.holes):
 		if not bounds.has_point(cell):
 			return false
 		var existing: BuildingState = cells.get(cell)
@@ -114,9 +128,9 @@ func place(def_id: StringName, origin: Vector2i, rotation: int) -> bool:
 	var building := BuildingState.new(defs[def_id], origin, rotation)
 	var replaced: BuildingState = cells.get(origin)
 	if replaced != null:
+		detach(replaced)
 		building.inputs = replaced.inputs.duplicate()
 		building.timer = replaced.timer
-		detach(replaced)
 	attach(building)
 	return true
 
@@ -135,7 +149,21 @@ func attach(building: BuildingState) -> void:
 		cells[cell] = building
 
 
+# The number of the running pass may leave with the building, so one_by_one ore stops waiting for it.
 func detach(building: BuildingState) -> void:
+	pass_running = false
+	if buildings.any(func(other: BuildingState) -> bool: return other.in_loop()):
+		clear_numbers()
 	buildings.erase(building)
 	for cell in building.covered_cells():
 		cells.erase(cell)
+
+
+# Takes every number off the map. Changing the factory in the middle of a loop can lose the number the loop
+# block waits for, or leave an old number behind that would spoil the next one, so the program starts over.
+func clear_numbers() -> void:
+	for building in buildings:
+		building.inputs.fill(null)
+		building.outputs.fill(null)
+		building.timer = 0
+		building.looping = false
